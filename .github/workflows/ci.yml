@@ -1,0 +1,26 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: End-to-end smoke test
+        run: |
+          printf 'AUDIT_SIGNING_KEY=ci-only\n' > .dev.vars
+          pnpm exec cf dev --port 8799 > dev.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8799/api/health && break; sleep 1; done
+          BASE=http://localhost:8799 pnpm smoke || (cat dev.log; exit 1)
