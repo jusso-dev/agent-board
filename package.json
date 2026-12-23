@@ -25,7 +25,7 @@
 	"dependencies": {
 		"@noble/hashes": "^2.4.0",
 		"agents": "0.34.0",
-		"hono": "^4.13.21",
+		"hono": "^4.13.28",
 		"jose": "^6.2.18",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1"
